@@ -30,14 +30,16 @@ submodules.
 ## The import map lines you must carry
 
 **A file imported by path out of `extern/<submodule>/src/` is resolved against YOUR import map, never against
-this package's own `deno.json`.** So every bare specifier under `src/` is a line your `deno.json` has to carry:
+this package's own `deno.json`.** So every bare specifier under `src/` is a line your `deno.json` has to carry.
+`<version>` is the `effect` version this package's `deno.json` pins (`extern/databrill-core-client-kit/deno.json` in
+your checkout):
 
 ```jsonc
 {
 	"imports": {
-		"effect": "npm:effect@4.1.4",
+		"effect": "npm:effect@<version>",
 		// Needed by everything in this package.
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.25",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.26",
 	},
 }
 ```
@@ -64,24 +66,28 @@ The package is developed under Deno and runs under Deno, Node and Bun: `src/` us
 `process`, never the `Deno` namespace, and a test enforces that. Bun and Node read no import map; they resolve
 each bare specifier from the `node_modules` above the importing file, which is your repo's. So your
 `package.json` carries the packages instead, and the ones the commands use as well, because a command run by path
-under Bun or Node does not see this package's `deno.json`:
+under Bun or Node does not see this package's `deno.json`. `<version>` is the version that `deno.json` pins for
+`effect` and `@effect/platform-node`, the same for both:
 
 ```jsonc
 {
 	"dependencies": {
-		"effect": "4.1.4",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.25",
+		"effect": "<version>",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.26",
 		// Only to run the commands, or to import a file under src/cli/.
-		"@effect/platform-node": "4.1.4",
+		"@effect/platform-node": "<version>",
 	},
 }
 ```
 
 `@databrill/core-pg-kysely` comes from JSR's npm registry, so add `@jsr:registry=https://npm.jsr.io` to your
-`.npmrc`. It depends on `kysely` (`^0.29.8`) and `pg` (`^8.23.1`) itself, so neither needs a line of its own;
+`.npmrc`. It depends on `kysely` (`^0.29.9`) and `pg` (`^8.23.1`) itself, so neither needs a line of its own;
 list them only if your own code imports them. Keep one copy of `effect`: a version your package manager can
-share with `@databrill/core-pg-kysely`'s `4.1.4` pin. The `@effect/*` versions are the ones this package is
-tested with; a newer patch release of each works.
+share with the caret range `@databrill/core-pg-kysely` declares for it. Each `@effect/platform-node` release
+declares an `effect` peer whose caret range starts at its own version, so a newer `@effect/platform-node` beside
+the pinned `effect` does not install: npm refuses it with `ERESOLVE`. This package is tested with the one version
+`deno.json` pins. To upgrade, move `effect` and `@effect/platform-node` to the same newer version together, and
+check that a single `effect` resolved (`npm ls effect` under npm).
 
 `@databrill/core-pg-kysely` needs a `Temporal` global. Bun and Node 26 have one. Node 22 and 24 do not, so add
 `temporal-polyfill` and load it before anything connects: `import "temporal-polyfill/global"` in your own

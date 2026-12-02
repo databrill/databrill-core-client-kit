@@ -1,22 +1,22 @@
 {
   "version": "5",
   "specifiers": {
-    "npm:@effect/platform-node-shared@4.1.4": "4.1.4_effect@4.1.4",
-    "npm:@effect/platform-node@4.1.4": "4.1.4_effect@4.1.4_redis@6.3.1",
-    "npm:@jsr/databrill__core-pg-kysely@~0.1.25": "0.1.25",
-    "npm:effect@4.1.4": "4.1.4"
+    "npm:@effect/platform-node-shared@4.1.5": "4.1.5_effect@4.1.5",
+    "npm:@effect/platform-node@4.1.5": "4.1.5_effect@4.1.5_redis@6.4.0",
+    "npm:@jsr/databrill__core-pg-kysely@~0.1.26": "0.1.26",
+    "npm:effect@4.1.5": "4.1.5"
   },
   "npm": {
-    "@effect/platform-node-shared@4.1.4_effect@4.1.4": {
-      "integrity": "sha512-DWdfphHGOFJNj/mYadgpT3jIm8aRXDcPrQiGXFBH4p2H4XmA7iYMrPsI8NxVgZ7kNX0q1+FGJZJama0tINHRAg==",
+    "@effect/platform-node-shared@4.1.5_effect@4.1.5": {
+      "integrity": "sha512-JzlrYe4uKaBFTWihBRXo2pDjkUVB39kQpKdGfXdbp7Co5sKT8hbcjOmdB5pg/WOYESdGTddd3fxD4lwlZELbZQ==",
       "dependencies": [
         "@types/ws",
         "effect",
         "ws"
       ]
     },
-    "@effect/platform-node@4.1.4_effect@4.1.4_redis@6.3.1": {
-      "integrity": "sha512-h7QExTPq/RfYtHP/8tMlgfBvqYsuJKhxfkU6w0+NaF/ihqQ8Y3GH9t28ltupQjoqMM7P6W5gy8rOji7F0qVrmg==",
+    "@effect/platform-node@4.1.5_effect@4.1.5_redis@6.4.0": {
+      "integrity": "sha512-tFnRvxF9EKc3oU17sDHj1JeLP+TL/IkaOEl3IUk2EjgMS0x7AWs0ioUXjdNKLb3Z1LdjVfMf/DxsNh9PW5FFAg==",
       "dependencies": [
         "@effect/platform-node-shared",
         "effect",
@@ -24,44 +24,44 @@
         "undici"
       ]
     },
-    "@jsr/databrill__core-pg-kysely@0.1.25": {
-      "integrity": "sha512-nxM3XhGm0G9Anxz7IrzNZauYumOQIPOb6QchbNhrD+2KqdG2EIniLLLFTc3HQS9TBdtnU5TuZb1q8JZqBcZkCw==",
+    "@jsr/databrill__core-pg-kysely@0.1.26": {
+      "integrity": "sha512-KfHhdwBno7p9mmF+sMPSH/D060eVawpQWbhKyFIJisd/M7Dj2Q2zsZ2OUir2MRGDqknw2wid2f/9Tbg2d/sEFw==",
       "dependencies": [
         "effect",
         "kysely",
         "pg"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/databrill__core-pg-kysely/0.1.25.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/databrill__core-pg-kysely/0.1.26.tgz"
     },
-    "@redis/bloom@6.3.1_@redis+client@6.3.1": {
-      "integrity": "sha512-dpF9j2yJDoPzSCaZn0MSB3xzmnXQVJeTSAWJcQVcgbmluwhpFeemmII0cF1t+WYfoVS+shEFq79+MmUItgzJLg==",
+    "@redis/bloom@6.4.0_@redis+client@6.4.0": {
+      "integrity": "sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ==",
       "dependencies": [
         "@redis/client"
       ]
     },
-    "@redis/client@6.3.1": {
-      "integrity": "sha512-masbfVKULdoAofwddepZxRhWa4w6zvBHn6TRn90TRPrRkVIlGCur3pFqwWaCbMxtYI9twepkz63e/T/tEH8GjA=="
+    "@redis/client@6.4.0": {
+      "integrity": "sha512-XEFSX0W1BUVFwtWC41vk5P/U5CqvacBWypFbmYHdF1gJeIYWWmEzsM2R5mPb+65SdODFQk7xuuMPFP6s1t9nhw=="
     },
-    "@redis/json@6.3.1_@redis+client@6.3.1": {
-      "integrity": "sha512-fMz4kUwJzEftcU9EMaqsjZcUwzpTQLOYRqhQsAD6uKvZWeamblK13ZhgO5SzVSZVk31jmwLeTRpU5GAl5egfUw==",
+    "@redis/json@6.4.0_@redis+client@6.4.0": {
+      "integrity": "sha512-Dtxn3c2u5H5r3MA6kMrFI6iSOo4BIwibwkep94BMBD5ba1Eik1UYIwInX9lZ10RdUT4+BD7ZS9lAoORBvXUEYg==",
       "dependencies": [
         "@redis/client"
       ]
     },
-    "@redis/search@6.3.1_@redis+client@6.3.1": {
-      "integrity": "sha512-T67pvPUpW82VrZLvihO8O2DFMC7eY2oMAzMzapCbiPZn7mdWqHMEIlohYim12gIawT5kn6qT/Cvmm4WulKB+kQ==",
+    "@redis/search@6.4.0_@redis+client@6.4.0": {
+      "integrity": "sha512-B4L2OD5BMwbOYewQ9KGJfukLUkRQz1gc91TEOxz76KLeJsLbHB0XXa7sKMNoB3JURPWvhuY0PE04fHQVYZPZKg==",
       "dependencies": [
         "@redis/client"
       ]
     },
-    "@redis/time-series@6.3.1_@redis+client@6.3.1": {
-      "integrity": "sha512-MNDgrm+i63M/1a+XA+HcDsScwt4uBh/fGGJ84swTQZTFK5K5wMmxdlTRa4ZgmNJzjxMaszW/ipPScMUGV3aAMg==",
+    "@redis/time-series@6.4.0_@redis+client@6.4.0": {
+      "integrity": "sha512-5QpeIlX/r0h0//JfJ8h4/Il9i0SGHhnOkdcocOhFDp0pb8VgVCEkxeCkUx8IR3g3rlq+uiPIf4NCueveHS9Vbw==",
       "dependencies": [
         "@redis/client"
       ]
     },
-    "@types/node@26.6.6": {
-      "integrity": "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog==",
+    "@types/node@26.6.11": {
+      "integrity": "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==",
       "dependencies": [
         "undici-types"
       ]
@@ -72,8 +72,8 @@
         "@types/node"
       ]
     },
-    "effect@4.1.4": {
-      "integrity": "sha512-Tgrv/9FN+TZYyOn8XSli+fVqAfwDrDAkiX5Uu9vztINb675VTQdhD0gWI5Kzvhlh9QqzjZvw72iugqw5pwoghQ=="
+    "effect@4.1.5": {
+      "integrity": "sha512-xyR20KhQI0vg2gD8ILUSQRTTESEYJ0JKdP+QD8J37xbwPTqXRxFM/l0+vUVD9fuSvoYruoTqyt33C4FZv1s4TQ=="
     },
     "kysely@0.29.9": {
       "integrity": "sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA=="
@@ -140,8 +140,8 @@
         "xtend"
       ]
     },
-    "redis@6.3.1": {
-      "integrity": "sha512-mV96ZKxQ4CGn3SyEGaY0Lb9YA443mdVey3c+mdr0NAUaBxiOZGoYCWX8PoM55kictSOmxlJRtZJxIsmZm3jL+w==",
+    "redis@6.4.0": {
+      "integrity": "sha512-8Xk9zRovBNDzIO3xRi036QFgijIZKeIPjQJ5VhgxV8nxkxDP5GlE5se71G1I4TnUTojbCtmfKzXpioxlDhHJvg==",
       "dependencies": [
         "@redis/bloom",
         "@redis/client",
@@ -156,11 +156,11 @@
     "undici-types@8.9.0": {
       "integrity": "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="
     },
-    "undici@8.12.4": {
-      "integrity": "sha512-8Mx+uNKKER2bA4AdtedkqRbwUCIJFr2nJckXRe5yrDqzePqwLP7VNcctN8/XdmDSbF7mS+jJKIszlL+vbam1VA=="
+    "undici@8.14.0": {
+      "integrity": "sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ=="
     },
-    "ws@8.23.0": {
-      "integrity": "sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ=="
+    "ws@8.23.1": {
+      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA=="
     },
     "xtend@4.0.2": {
       "integrity": "sha512-LKYU1iAXJXUgAXn9URjiu+MWhyUXHsvfp7mcuYm9dSUKK0/CjtrUwFAxD82/mCWbtLsGjFIad0wIsod4zrTAEQ=="
@@ -168,10 +168,10 @@
   },
   "workspace": {
     "dependencies": [
-      "npm:@effect/platform-node-shared@4.1.4",
-      "npm:@effect/platform-node@4.1.4",
-      "npm:@jsr/databrill__core-pg-kysely@~0.1.25",
-      "npm:effect@4.1.4"
+      "npm:@effect/platform-node-shared@4.1.5",
+      "npm:@effect/platform-node@4.1.5",
+      "npm:@jsr/databrill__core-pg-kysely@~0.1.26",
+      "npm:effect@4.1.5"
     ]
   }
 }
