@@ -39,16 +39,18 @@ your checkout):
 	"imports": {
 		"effect": "npm:effect@<version>",
 		// Needed by everything in this package.
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.26",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.27",
 	},
 }
 ```
 
 Effect is a public dependency, on Effect 4. Use the same Effect version as the consuming application; an
 application still on Effect 3 cannot import this package.
-The `@databrill/core-pg-kysely` floor above is the lowest release that works, not a suggestion: this
-package's `src/` yields the Effect and Result values that `query()`, `destroy()` and `createDb()` return,
-and earlier releases return Promises. Inside the monorepo the same import resolves to local pg source.
+The `@databrill/core-pg-kysely` floor above is set by release policy, not by compatibility:
+`deno task prerelease` proposes the newer of the latest published version and the monorepo version, in both
+of this README's examples and in the mirror configuration, and `deno task release` requires that exact
+version to be published on JSR before syncing. Earlier releases are not supported, whether or not they work.
+Inside the monorepo the same import resolves to local pg source.
 
 This package uses one Postgres driver. `@databrill/core-pg-kysely`
 opens the pool, and `src/lib/rawSql.ts` runs the statements the typed surface cannot express on that same pool,
@@ -73,7 +75,7 @@ under Bun or Node does not see this package's `deno.json`. `<version>` is the ve
 {
 	"dependencies": {
 		"effect": "<version>",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.26",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.27",
 		// Only to run the commands, or to import a file under src/cli/.
 		"@effect/platform-node": "<version>",
 	},
@@ -153,19 +155,19 @@ start — so it survives a transaction-mode pooler, and `FROM amazon_listing_ope
 statement unexpectedly resolves against `public`, the role is missing that setting; that is a provisioning
 defect to report, not something to work around in the statement.
 
-Writes are printed as the driver's command tag rather than as rows, because an `UPDATE` with no `RETURNING`
+A write that returns no rows is printed as the driver's command tag, because an `UPDATE` with no `RETURNING`
 has no rows to print however many it changed: `UPDATE 5000`, `DELETE 3`. Only a `SELECT` that matched nothing
 says `(0 rows)`. `--format json` is unaffected — it is for a pipe, and always gives the rows array.
 
 ### `seedCatalog`
 
-| flag             | what it does                                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| `--brand <slug>` | Read `<root>/brands/<slug>/catalog.json`.                                                                      |
-| `--file <path>`  | A nonempty path takes precedence over `--brand`; otherwise use the brand's `catalog.json`.                     |
-| `--wsid <wsid>`  | Which workspace to write. Required.                                                                            |
-| `--root <dir>`   | Where `brands/` and `databrill.config.json` are looked for. Defaults to the current directory.                 |
-| `--check`        | Validate the seed and write nothing. `--dry-run` is the same flag, under the name the client-repo script used. |
+| flag             | what it does                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `--brand <slug>` | Read `<root>/brands/<slug>/catalog.json`.                                                      |
+| `--file <path>`  | A nonempty path takes precedence over `--brand`; otherwise use the brand's `catalog.json`.     |
+| `--wsid <wsid>`  | Which workspace to write. Required.                                                            |
+| `--root <dir>`   | Where `brands/` and `databrill.config.json` are looked for. Defaults to the current directory. |
+| `--check`        | Validate the seed and write nothing. `--dry-run` is an alias.                                  |
 
 `brands/<slug>/catalog.json` is a convention of **the command**, not of the library — see "Calling the library
 directly" below.
@@ -547,8 +549,8 @@ The file's shape:
 connection string can be kept out of the file. A merchant's `countries` may say `UK`; it is stored as `GB`.
 
 For a country code your users type, `canonicalCountryCode` in `src/lib/amazonConstants.ts` does the same
-folding: it trims, upper-cases and turns `UK` into `GB`. Use it before comparing or storing a code. The
-marketplace table keeps a `UK` entry for the Ads API's spelling, so an unfolded `UK` passes a lookup and then
+normalization: it trims, upper-cases and turns `UK` into `GB`. Use it before comparing or storing a code. The
+marketplace table keeps a `UK` entry for the Ads API's spelling, so an unnormalized `UK` passes a lookup and then
 matches nothing keyed on `GB`.
 
 ```ts
