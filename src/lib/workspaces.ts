@@ -228,12 +228,12 @@ export function merchantIds(wsid: string, opts: WorkspaceConfigOptions = {}): Ef
  * Every country any merchant of a workspace sells in, upper-cased, deduplicated
  * and sorted.
  *
- * Upper-casing is not cosmetic: a country code from here is compared against and
- * concatenated into things that are upper-case everywhere else — the
- * `amazon_sales_rank__{cc}` partition names, marketplace lookups, the
- * `country` column of `brand_config_amazon_attributes`. A config that writes
- * `"us"` would otherwise deduplicate to two entries against a config that writes
- * `"US"`, and match neither.
+ * Upper-casing is not cosmetic: a country code from here is compared against
+ * things that are upper-case everywhere else — marketplace lookups, the
+ * `country` column of `brand_config_amazon_attributes` — and a reader that
+ * names a per-marketplace `amazon_sales_rank__{cc}` table lower-cases it from
+ * this form. A config that writes `"us"` would otherwise deduplicate to two
+ * entries against a config that writes `"US"`, and match neither.
  */
 export function countries(wsid: string, opts: WorkspaceConfigOptions = {}): Effect.Effect<readonly string[], Error> {
 	return Effect.map(getWorkspace(wsid, opts), (workspace) => {
