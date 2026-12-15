@@ -39,7 +39,7 @@ your checkout):
 	"imports": {
 		"effect": "npm:effect@<version>",
 		// Needed by everything in this package.
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.28",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.29",
 	},
 }
 ```
@@ -75,7 +75,7 @@ under Bun or Node does not see this package's `deno.json`. `<version>` is the ve
 {
 	"dependencies": {
 		"effect": "<version>",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.28",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.29",
 		// Only to run the commands, or to import a file under src/cli/.
 		"@effect/platform-node": "<version>",
 	},

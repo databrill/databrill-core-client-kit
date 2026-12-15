@@ -3,7 +3,7 @@
   "specifiers": {
     "npm:@effect/platform-node-shared@4.1.7": "4.1.7_effect@4.1.7",
     "npm:@effect/platform-node@4.1.7": "4.1.7_effect@4.1.7_redis@6.4.0",
-    "npm:@jsr/databrill__core-pg-kysely@~0.1.28": "0.1.28",
+    "npm:@jsr/databrill__core-pg-kysely@~0.1.29": "0.1.29",
     "npm:effect@4.1.7": "4.1.7"
   },
   "npm": {
@@ -24,14 +24,14 @@
         "undici"
       ]
     },
-    "@jsr/databrill__core-pg-kysely@0.1.28": {
-      "integrity": "sha512-WDmB71D7A8Ho5boPqaPu6Vk6NVEaO9/zrw161BoGxKa10HFcgg6OPJtcxIubd7YDkLRVx9SJaobMbOOiMM6flQ==",
+    "@jsr/databrill__core-pg-kysely@0.1.29": {
+      "integrity": "sha512-c34pNz3pfP8gZXM3t8Yc7lgXjMu1d5Jh4WVoV7j5pkQ9kVOq/oov60iAV/FJfwyCwP6k30fyInzmySzcj3XsWg==",
       "dependencies": [
         "effect",
         "kysely",
         "pg"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/databrill__core-pg-kysely/0.1.28.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/databrill__core-pg-kysely/0.1.29.tgz"
     },
     "@redis/bloom@6.4.0_@redis+client@6.4.0": {
       "integrity": "sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ==",
@@ -170,7 +170,7 @@
     "dependencies": [
       "npm:@effect/platform-node-shared@4.1.7",
       "npm:@effect/platform-node@4.1.7",
-      "npm:@jsr/databrill__core-pg-kysely@~0.1.28",
+      "npm:@jsr/databrill__core-pg-kysely@~0.1.29",
       "npm:effect@4.1.7"
     ]
   }
