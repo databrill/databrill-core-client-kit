@@ -3,7 +3,7 @@
   "specifiers": {
     "npm:@effect/platform-node-shared@4.1.7": "4.1.7_effect@4.1.7",
     "npm:@effect/platform-node@4.1.7": "4.1.7_effect@4.1.7_redis@6.4.0",
-    "npm:@jsr/databrill__core-pg-kysely@~0.1.30": "0.1.30",
+    "npm:@jsr/databrill__core-pg-kysely@~0.1.31": "0.1.31",
     "npm:effect@4.1.7": "4.1.7"
   },
   "npm": {
@@ -24,14 +24,14 @@
         "undici"
       ]
     },
-    "@jsr/databrill__core-pg-kysely@0.1.30": {
-      "integrity": "sha512-xmFo85MbkEW/QiKTZfigUHi3FKqHfE6pz7OyeMh2BxmrmHB0OpiBFAyxwlbrjlGFawpnZoyASFORIZYXpxjJdQ==",
+    "@jsr/databrill__core-pg-kysely@0.1.31": {
+      "integrity": "sha512-W/BLusvXmc/l+MsggAHU+XE1XYcFWnz9jiwIe7aRcbI9lNNDuDtjyxlJKEplEIf4UQ5eK12PZxlQKmTmT9KyJg==",
       "dependencies": [
         "effect",
         "kysely",
         "pg"
       ],
-      "tarball": "https://npm.jsr.io/~/11/@jsr/databrill__core-pg-kysely/0.1.30.tgz"
+      "tarball": "https://npm.jsr.io/~/11/@jsr/databrill__core-pg-kysely/0.1.31.tgz"
     },
     "@redis/bloom@6.4.0_@redis+client@6.4.0": {
       "integrity": "sha512-haBv1OKeJoKxoAxwKEHPDKdoZaLIuWAKNr4VFRF2C3Rjjn7Ese5fijEW6295rMBIyddZfuIOcvH1aZ/yKzy8vQ==",
@@ -75,8 +75,8 @@
     "effect@4.1.7": {
       "integrity": "sha512-8QUe2XO3auHF5r7+bfIDWxyXlLA0sso4Sia1QYP+vrYA7qb3sq1u2eJmhyXGmKc8yZ+TY2SNxPozeMdyKmWing=="
     },
-    "kysely@0.29.9": {
-      "integrity": "sha512-K48ErswC3MlIcBqR0pYIIEl+n9rIgwxgzaM1FxKHMXn7egxr1NHj7bCeF98mXl9A3/QoL5I7mo5S/mLXgeDgGA=="
+    "kysely@0.29.10": {
+      "integrity": "sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA=="
     },
     "pg-cloudflare@1.4.1": {
       "integrity": "sha512-6PQbsFWZcp9EmJEwy5cGQ2La+AMWpP46lgbb8X+U/XsHIUweYDNCpeuKck5RxL2MdVFi7krbbEi5nX4Zh7JhrQ=="
@@ -170,7 +170,7 @@
     "dependencies": [
       "npm:@effect/platform-node-shared@4.1.7",
       "npm:@effect/platform-node@4.1.7",
-      "npm:@jsr/databrill__core-pg-kysely@~0.1.30",
+      "npm:@jsr/databrill__core-pg-kysely@~0.1.31",
       "npm:effect@4.1.7"
     ]
   }

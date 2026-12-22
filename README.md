@@ -39,7 +39,7 @@ your checkout):
 	"imports": {
 		"effect": "npm:effect@<version>",
 		// Needed by everything in this package.
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.30",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.31",
 	},
 }
 ```
@@ -75,7 +75,7 @@ under Bun or Node does not see this package's `deno.json`. `<version>` is the ve
 {
 	"dependencies": {
 		"effect": "<version>",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.30",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.31",
 		// Only to run the commands, or to import a file under src/cli/.
 		"@effect/platform-node": "<version>",
 	},
@@ -221,7 +221,7 @@ categories and report every other count as expected, with nothing for you to not
 			"labelInFamily": "DK",
 			"labelStandalone": null,
 			"description": null,
-			"countryToFamily": { "US": "classics" },
+			"locationToFamily": { "US": "classics" },
 			"countryToLabelInFamily": { "US": "DK weight" }
 		}
 	],
@@ -259,6 +259,10 @@ Field by field:
 - **`asins`** → `brand_config_amazon_asin`. `asin` is required and must match
   `^(B0[A-Z0-9]{8}|\d{9}[\dX])$` — a modern ASIN, **or the ISBN a book listing uses as its ASIN**. `msku`, when
   given, must name a variant this seed declares. `family`, when given, must name a family this seed declares.
+  `familyHistorical` is free text and can name a family that no longer exists.
+  `discontinuedAt` is an ISO timestamp with a time zone. To seed a discontinued ASIN, keep its `family`, state
+  the same name in `familyHistorical`, and give the timestamp in `discontinuedAt`. A seed records the values
+  supplied by the customer.
 - **`attributes`** → `brand_config_amazon_attributes`. One row is one attribute value, for one scope node, over
   one effective-dated interval. See the section below — it has more rules than the other five put together,
   because its primary key is six columns wide and none of its mistakes fail loudly on their own.
@@ -273,7 +277,7 @@ row that already exists**:
 - **a value**: the column is set to it.
 
 This is what lets a committed `catalog.json` be re-seeded safely. The SKU mappings and per-country family and
-label overrides made through the MCP (an ASIN's `msku`, `countryToFamily`, `countryToLabelInFamily`, a family's
+label overrides made through the MCP (an ASIN's `msku`, `locationToFamily`, `countryToLabelInFamily`, a family's
 `msku`) are not in a seed file written before them, and a re-seed from that file leaves them as they are. To
 remove one, say `null` for it.
 

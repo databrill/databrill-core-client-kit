@@ -113,7 +113,7 @@
  */
 
 import type { Json, TenantDb } from "@databrill/core-pg-kysely";
-import { DateTime, Effect, Exit, Result } from "effect";
+import { DateTime, Effect, Exit, Option, Result } from "effect";
 import { combineCauses } from "./effectCompat.ts";
 import { tryOrOperationError, tryPromiseOrOperationError } from "./effects.ts";
 import { makeCompositeKey } from "./makeCompositeKey.ts";
@@ -239,11 +239,13 @@ export interface AmazonAsinSeed {
 	readonly asin: string;
 	readonly msku?: string | null;
 	readonly family?: string | null;
-	readonly countryToFamily?: Readonly<Record<string, Json>> | null;
+	readonly locationToFamily?: Readonly<Record<string, Json>> | null;
 	readonly labelInFamily?: string | null;
 	readonly countryToLabelInFamily?: Readonly<Record<string, Json>> | null;
 	readonly labelStandalone?: string | null;
 	readonly description?: string | null;
+	readonly familyHistorical?: string | null;
+	readonly discontinuedAt?: string | null;
 }
 
 /**
@@ -700,15 +702,31 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 					`which this seed does not declare (declared: ${describeKnown(knownFamilies)})`,
 			);
 		}
+		const discontinuedAt = optionalString(row, "discontinuedAt", path, problems);
+		if ("countryToFamily" in row) {
+			problems.push(`${path}.countryToFamily: renamed to locationToFamily`);
+		}
+		if (typeof discontinuedAt === "string") {
+			if (
+				!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/u.test(discontinuedAt) ||
+				Option.isNone(DateTime.make(discontinuedAt))
+			) {
+				problems.push(`${path}.discontinuedAt: expected an ISO timestamp with a time zone`);
+			} else {
+				dateField(discontinuedAt.slice(0, 10), "discontinuedAt", path, problems);
+			}
+		}
 		asins.push({
 			asin,
 			msku,
 			family,
-			countryToFamily: nullableObjectField(row, "countryToFamily", path, problems),
+			locationToFamily: nullableObjectField(row, "locationToFamily", path, problems),
 			labelInFamily: optionalString(row, "labelInFamily", path, problems),
 			countryToLabelInFamily: nullableObjectField(row, "countryToLabelInFamily", path, problems),
 			labelStandalone: optionalString(row, "labelStandalone", path, problems),
 			description: optionalString(row, "description", path, problems),
+			familyHistorical: optionalString(row, "familyHistorical", path, problems),
+			discontinuedAt,
 		});
 	}
 	reportDuplicates("asins", asins.map((row: AmazonAsinSeed): string => row.asin), problems);
@@ -1006,19 +1024,21 @@ export function seedCatalog(write: TenantDb["write"], seed: Catalog): Effect.Eff
 								asin: row.asin,
 								msku: row.msku,
 								family: row.family,
-								countryToFamily: jsonColumn(row.countryToFamily),
+								locationToFamily: jsonColumn(row.locationToFamily),
 								labelInFamily: row.labelInFamily,
 								countryToLabelInFamily: jsonColumn(row.countryToLabelInFamily),
 								labelStandalone: row.labelStandalone,
 								description: row.description,
+								familyHistorical: row.familyHistorical,
+								discontinuedAt: row.discontinuedAt,
 								updatedAt: now,
 							})))
 							.onConflict((oc) =>
 								oc.column("asin").doUpdateSet((eb) => ({
 									msku: states.has("msku") ? eb.ref("excluded.msku") : undefined,
 									family: states.has("family") ? eb.ref("excluded.family") : undefined,
-									countryToFamily: states.has("countryToFamily")
-										? eb.ref("excluded.countryToFamily")
+									locationToFamily: states.has("locationToFamily")
+										? eb.ref("excluded.locationToFamily")
 										: undefined,
 									labelInFamily: states.has("labelInFamily")
 										? eb.ref("excluded.labelInFamily")
@@ -1030,6 +1050,12 @@ export function seedCatalog(write: TenantDb["write"], seed: Catalog): Effect.Eff
 										? eb.ref("excluded.labelStandalone")
 										: undefined,
 									description: states.has("description") ? eb.ref("excluded.description") : undefined,
+									familyHistorical: states.has("familyHistorical")
+										? eb.ref("excluded.familyHistorical")
+										: undefined,
+									discontinuedAt: states.has("discontinuedAt")
+										? eb.ref("excluded.discontinuedAt")
+										: undefined,
 									updatedAt: now,
 								}))
 							)
@@ -1119,11 +1145,13 @@ const FAMILY_OPTIONAL = ["category", "msku", "label", "description"] as const;
 const ASIN_OPTIONAL = [
 	"msku",
 	"family",
-	"countryToFamily",
+	"locationToFamily",
 	"labelInFamily",
 	"countryToLabelInFamily",
 	"labelStandalone",
 	"description",
+	"familyHistorical",
+	"discontinuedAt",
 ] as const;
 const ATTRIBUTE_OPTIONAL = ["dateLast", "currency", "notes"] as const;
 
