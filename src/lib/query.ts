@@ -53,7 +53,7 @@ export function formatRows(rows: readonly Record<string, unknown>[], format: Que
 	}
 	const columns = Object.keys(first);
 	const body = rows.map((row: Record<string, unknown>): readonly string[] =>
-		columns.map((column: string): string => cell(row[column]))
+		columns.map((column: string): string => cell(row[column])),
 	);
 	// Widened by a loop rather than `Math.max(...body.map(…))`: a spread passes one
 	// ARGUMENT per row, and a result of a few hundred thousand rows — which is a
@@ -66,7 +66,10 @@ export function formatRows(rows: readonly Record<string, unknown>[], format: Que
 		return width;
 	});
 	const line = (cells: readonly string[]): string =>
-		cells.map((text: string, index: number): string => text.padEnd(widths[index] ?? 0)).join("  ").trimEnd();
+		cells
+			.map((text: string, index: number): string => text.padEnd(widths[index] ?? 0))
+			.join("  ")
+			.trimEnd();
 	return [
 		line(columns),
 		widths.map((width: number): string => "-".repeat(width)).join("  "),

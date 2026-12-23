@@ -305,9 +305,7 @@ export function tenantDb(source: TenantSource, options: TenantDbOptions = {}): E
 			// lock keeps acquisition from returning a handle while teardown closes it.
 			const handle = yield* Effect.fromResult(createDb(createDbOptions(effective, options.pool)));
 			const handles: TenantHandles = { ...handle, raw: createRawReader(handle.pool) };
-			const recorded = yield* Effect.exit(
-				Effect.fromResult(tryOrOperationError(() => cache.set(key, handles))),
-			);
+			const recorded = yield* Effect.exit(Effect.fromResult(tryOrOperationError(() => cache.set(key, handles))));
 			if (Exit.isFailure(recorded)) {
 				const closed = yield* Effect.exit(handle.destroy());
 				return yield* Effect.failCause(
@@ -354,26 +352,24 @@ function withTenantDbCacheLock<A>(cache: TenantDbCache, work: Effect.Effect<A, E
 const pendingCleanup = new WeakMap<TenantDbCache, Map<string, Effect.Effect<void, Error>>>();
 
 /** Concurrent callers observe one attempt; the next call after failure can retry. */
-function shareCleanup(
-	cache: TenantDbCache,
-	key: string,
-	work: Effect.Effect<void, Error>,
-): Effect.Effect<void, Error> {
-	return Effect.uninterruptible(Effect.gen(function* () {
-		let pending = pendingCleanup.get(cache);
-		if (pending === undefined) {
-			pending = new Map();
-			pendingCleanup.set(cache, pending);
-		}
-		const existing = pending.get(key);
-		if (existing !== undefined) {
-			return yield* existing;
-		}
+function shareCleanup(cache: TenantDbCache, key: string, work: Effect.Effect<void, Error>): Effect.Effect<void, Error> {
+	return Effect.uninterruptible(
+		Effect.gen(function* () {
+			let pending = pendingCleanup.get(cache);
+			if (pending === undefined) {
+				pending = new Map();
+				pendingCleanup.set(cache, pending);
+			}
+			const existing = pending.get(key);
+			if (existing !== undefined) {
+				return yield* existing;
+			}
 
-		const attempt = yield* Effect.cached(work);
-		pending.set(key, attempt);
-		return yield* attempt.pipe(Effect.ensuring(Effect.sync(() => pending.delete(key))));
-	}));
+			const attempt = yield* Effect.cached(work);
+			pending.set(key, attempt);
+			return yield* attempt.pipe(Effect.ensuring(Effect.sync(() => pending.delete(key))));
+		}),
+	);
 }
 
 /**
@@ -386,10 +382,7 @@ function shareCleanup(
  * shutdown path. If closing fails, the handle stays cached and the error is
  * returned, so the call can be retried.
  */
-export function destroyTenantDb(
-	source: TenantSource,
-	cache: TenantDbCache = moduleCache,
-): Effect.Effect<void, Error> {
+export function destroyTenantDb(source: TenantSource, cache: TenantDbCache = moduleCache): Effect.Effect<void, Error> {
 	return shareCleanup(
 		cache,
 		makeCompositeKey("source", sourceKey(source)),
@@ -398,7 +391,7 @@ export function destroyTenantDb(
 			Effect.gen(function* () {
 				const keys = new Set(
 					(["transaction", "as-given"] as const).map((pooler: TenantPooler): string =>
-						sourceKey(effectiveSource(source, pooler))
+						sourceKey(effectiveSource(source, pooler)),
 					),
 				);
 				for (const key of keys) {
@@ -433,10 +426,12 @@ export function destroyAllTenantDbs(cache: TenantDbCache = moduleCache): Effect.
 				// Attempt every pool. Delete only successfully closed handles, so failed
 				// teardown can be retried without losing the resource that needs closing.
 				for (const [key, handles] of open) {
-					const closed = yield* Effect.exit(Effect.gen(function* () {
-						yield* handles.destroy();
-						yield* Effect.fromResult(tryOrOperationError(() => cache.delete(key)));
-					}));
+					const closed = yield* Effect.exit(
+						Effect.gen(function* () {
+							yield* handles.destroy();
+							yield* Effect.fromResult(tryOrOperationError(() => cache.delete(key)));
+						}),
+					);
 					if (Exit.isFailure(closed)) {
 						failures = combineCauses(failures, closed.cause);
 					}

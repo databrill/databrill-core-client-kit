@@ -48,12 +48,12 @@ function isHelpRequest(error: Error | CliError.CliError): boolean {
 function capturingConsole(lines: string[]): Console.Console {
 	const target = globalThis.console;
 	return {
-		assert: (condition: boolean, ...args: ReadonlyArray<unknown>) => target.assert(condition, ...args),
+		assert: (condition, ...args) => target.assert(condition, ...args),
 		clear: () => target.clear(),
 		count: (label?: string) => target.count(label),
 		countReset: (label?: string) => target.countReset(label),
 		debug: (...args: ReadonlyArray<unknown>) => target.debug(...args),
-		dir: (item: unknown, options?: unknown) => target.dir(item, options),
+		dir: (item, options) => target.dir(item, options),
 		dirxml: (...args: ReadonlyArray<unknown>) => target.dirxml(...args),
 		error: (...args: ReadonlyArray<unknown>) => target.error(...args),
 		group: (...args: ReadonlyArray<unknown>) => target.group(...args),

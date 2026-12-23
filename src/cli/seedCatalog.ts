@@ -98,78 +98,86 @@ export function seedPath(
 }
 
 function seedCatalogCommand() {
-	return Command.make("seedCatalog.ts", {
-		brand: Flag.String("brand").pipe(
-			Flag.withDefault(undefined),
-			Flag.withDescription("Read <root>/brands/<slug>/catalog.json."),
-		),
-		file: Flag.String("file").pipe(
-			Flag.withDefault(undefined),
-			Flag.withDescription("Read this seed file; otherwise use --brand."),
-		),
-		wsid: Flag.String("wsid").pipe(Flag.withDescription("The workspace to write (required).")),
-		root: Flag.String("root").pipe(
-			Flag.withDefault(undefined),
-			Flag.withDescription("Where brands/ and databrill.config.json are looked for (default: cwd)."),
-		),
-		check: Flag.Boolean("check").pipe(
-			Flag.withDefault(false),
-			Flag.withDescription("Validate the seed and write nothing."),
-		),
-		dryRun: Flag.Boolean("dry-run").pipe(
-			Flag.withDefault(false),
-			Flag.withDescription("Same as --check: validate and write nothing."),
-		),
-	}, (flags): Effect.Effect<void, Error> =>
-		Effect.gen(function* () {
-			const cache = yield* acquireTenantDbCache();
-			const wsid = yield* Effect.fromResult(resolveWsid(flags.wsid));
+	return Command.make(
+		"seedCatalog.ts",
+		{
+			brand: Flag.String("brand").pipe(
+				Flag.withDefault(undefined),
+				Flag.withDescription("Read <root>/brands/<slug>/catalog.json."),
+			),
+			file: Flag.String("file").pipe(
+				Flag.withDefault(undefined),
+				Flag.withDescription("Read this seed file; otherwise use --brand."),
+			),
+			wsid: Flag.String("wsid").pipe(Flag.withDescription("The workspace to write (required).")),
+			root: Flag.String("root").pipe(
+				Flag.withDefault(undefined),
+				Flag.withDescription("Where brands/ and databrill.config.json are looked for (default: cwd)."),
+			),
+			check: Flag.Boolean("check").pipe(
+				Flag.withDefault(false),
+				Flag.withDescription("Validate the seed and write nothing."),
+			),
+			dryRun: Flag.Boolean("dry-run").pipe(
+				Flag.withDefault(false),
+				Flag.withDescription("Same as --check: validate and write nothing."),
+			),
+		},
+		(flags): Effect.Effect<void, Error> =>
+			Effect.gen(function* () {
+				const cache = yield* acquireTenantDbCache();
+				const wsid = yield* Effect.fromResult(resolveWsid(flags.wsid));
 
-			const rootDir = yield* Effect.fromResult(tryOrOperationError(() => resolve(flags.root ?? process.cwd())));
-			const path = yield* Effect.fromResult(seedPath(flags.brand, flags.file, rootDir)).pipe(
-				Effect.catch((error) =>
-					Effect.flatMap(
-						renderHelp(seedCatalogCommand()),
-						(help) => Effect.fail(new Error(`${error.message}\n\n${help}`, { cause: error })),
-					)
-				),
-			);
-			const text = yield* tryPromiseOrOperationError(() => readFile(path, "utf8"));
-			const raw: unknown = yield* Effect.try({
-				try: () => JSON.parse(text),
-				catch: (cause) => new Error(`${path} is not valid JSON: ${operationError(cause).message}`, { cause }),
-			});
-			const seed = yield* Effect.fromResult(parseCatalog(raw, { source: path }));
+				const rootDir = yield* Effect.fromResult(
+					tryOrOperationError(() => resolve(flags.root ?? process.cwd())),
+				);
+				const path = yield* Effect.fromResult(seedPath(flags.brand, flags.file, rootDir)).pipe(
+					Effect.catch((error) =>
+						Effect.flatMap(renderHelp(seedCatalogCommand()), (help) =>
+							Effect.fail(new Error(`${error.message}\n\n${help}`, { cause: error })),
+						),
+					),
+				);
+				const text = yield* tryPromiseOrOperationError(() => readFile(path, "utf8"));
+				const raw: unknown = yield* Effect.try({
+					try: () => JSON.parse(text),
+					catch: (cause) =>
+						new Error(`${path} is not valid JSON: ${operationError(cause).message}`, { cause }),
+				});
+				const seed = yield* Effect.fromResult(parseCatalog(raw, { source: path }));
 
-			if (flags.check || flags.dryRun) {
-				// Resolved even in --check, because "which workspace would this have
-				// written?" is half of what a reader wants confirmed before a real run.
+				if (flags.check || flags.dryRun) {
+					// Resolved even in --check, because "which workspace would this have
+					// written?" is half of what a reader wants confirmed before a real run.
+					yield* Effect.fromResult(assertSeedWsid(seed.wsid, wsid, path));
+					yield* Effect.fromResult(
+						tryOrOperationError(() =>
+							console.log(
+								`${path} is valid: ${seed.properties.length} properties, ${seed.categories.length} categories, ` +
+									`${seed.variants.length} variants, ${seed.families.length} families, ${seed.asins.length} ASINs, ` +
+									`${seed.attributes.length} attributes. ` +
+									`Nothing written (--check); a real run would write workspace ${wsid}.`,
+							),
+						),
+					);
+					return;
+				}
+
 				yield* Effect.fromResult(assertSeedWsid(seed.wsid, wsid, path));
-				yield* Effect.fromResult(tryOrOperationError(() =>
-					console.log(
-						`${path} is valid: ${seed.properties.length} properties, ${seed.categories.length} categories, ` +
-							`${seed.variants.length} variants, ${seed.families.length} families, ${seed.asins.length} ASINs, ` +
-							`${seed.attributes.length} attributes. ` +
-							`Nothing written (--check); a real run would write workspace ${wsid}.`,
-					)
-				));
+				const { schema, handles } = yield* openWorkspace(wsid, { rootDir }, { cache });
+				const written = yield* seedCatalog(handles.write, seed);
+				yield* Effect.fromResult(
+					tryOrOperationError(() =>
+						console.log(
+							`Seeded workspace ${wsid} (schema ${schema}) from ${path}: ${written.properties} properties, ` +
+								`${written.categories} categories, ${written.variants} variants, ${written.families} families, ` +
+								`${written.asins} ASINs, ${written.attributes} attributes.`,
+						),
+					),
+				);
 				return;
-			}
-
-			yield* Effect.fromResult(assertSeedWsid(seed.wsid, wsid, path));
-			const { schema, handles } = yield* openWorkspace(wsid, { rootDir }, { cache });
-			const written = yield* seedCatalog(handles.write, seed);
-			yield* Effect.fromResult(tryOrOperationError(() =>
-				console.log(
-					`Seeded workspace ${wsid} (schema ${schema}) from ${path}: ${written.properties} properties, ` +
-						`${written.categories} categories, ${written.variants} variants, ${written.families} families, ` +
-						`${written.asins} ASINs, ${written.attributes} attributes.`,
-				)
-			));
-			return;
-		}).pipe(Effect.scoped)).pipe(
-			Command.withDescription("Write a brand configuration into a workspace. Pass --brand or --file."),
-		);
+			}).pipe(Effect.scoped),
+	).pipe(Command.withDescription("Write a brand configuration into a workspace. Pass --brand or --file."));
 }
 
 /**

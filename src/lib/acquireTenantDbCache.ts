@@ -3,8 +3,5 @@ import { destroyAllTenantDbs, newTenantDbCache, type TenantDbCache } from "./ten
 
 /** Acquire a fresh cache and close its pools when the enclosing scope ends. */
 export function acquireTenantDbCache(): Effect.Effect<TenantDbCache, never, Scope.Scope> {
-	return Effect.acquireRelease(
-		Effect.sync(newTenantDbCache),
-		(cache) => Effect.orDie(destroyAllTenantDbs(cache)),
-	);
+	return Effect.acquireRelease(Effect.sync(newTenantDbCache), (cache) => Effect.orDie(destroyAllTenantDbs(cache)));
 }

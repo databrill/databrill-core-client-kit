@@ -39,10 +39,7 @@ const SESSION_POOLER_URI_PATTERN =
 
 const TENANT_USERNAME_PATTERN = /^(.+)\.([a-z0-9]{20})$/;
 
-export function rewriteSupabasePoolerUri(
-	uri: string,
-	mode: SupabasePoolerRewriteMode,
-): SupabasePoolerRewriteResult {
+export function rewriteSupabasePoolerUri(uri: string, mode: SupabasePoolerRewriteMode): SupabasePoolerRewriteResult {
 	const match = SESSION_POOLER_URI_PATTERN.exec(uri);
 	if (match === null) {
 		return { uri, rewritten: false };

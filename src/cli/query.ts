@@ -65,54 +65,57 @@ export function readFormat(value: string | undefined): Result.Result<QueryFormat
 }
 
 function queryCommand() {
-	return Command.make("query.ts", {
-		wsid: Flag.String("wsid").pipe(Flag.withDescription("The workspace to query (required).")),
-		file: Flag.String("file").pipe(
-			Flag.withDefault(undefined),
-			Flag.withDescription("Read SQL from this file; otherwise use the statement argument."),
-		),
-		format: Flag.Literals("format", QUERY_FORMATS).pipe(
-			Flag.withDefault("table"),
-			Flag.withDescription("Output format."),
-		),
-		root: Flag.String("root").pipe(
-			Flag.withDefault(undefined),
-			Flag.withDescription("Where databrill.config.json is looked for (default: cwd)."),
-		),
-		// Effect CLI refuses a token that starts with a dash as an unrecognized
-		// flag before it can reach the statement. Use --file for SQL starting
-		// with a dash.
-		statement: Argument.String("statement").pipe(
-			Argument.variadic(),
-			Argument.withDescription("SQL statement (or use --file)."),
-		),
-	}, (flags): Effect.Effect<void, Error> =>
-		Effect.gen(function* () {
-			const cache = yield* acquireTenantDbCache();
-			const wsid = yield* Effect.fromResult(resolveWsid(flags.wsid));
+	return Command.make(
+		"query.ts",
+		{
+			wsid: Flag.String("wsid").pipe(Flag.withDescription("The workspace to query (required).")),
+			file: Flag.String("file").pipe(
+				Flag.withDefault(undefined),
+				Flag.withDescription("Read SQL from this file; otherwise use the statement argument."),
+			),
+			format: Flag.Literals("format", QUERY_FORMATS).pipe(
+				Flag.withDefault("table"),
+				Flag.withDescription("Output format."),
+			),
+			root: Flag.String("root").pipe(
+				Flag.withDefault(undefined),
+				Flag.withDescription("Where databrill.config.json is looked for (default: cwd)."),
+			),
+			// Effect CLI refuses a token that starts with a dash as an unrecognized
+			// flag before it can reach the statement. Use --file for SQL starting
+			// with a dash.
+			statement: Argument.String("statement").pipe(
+				Argument.variadic(),
+				Argument.withDescription("SQL statement (or use --file)."),
+			),
+		},
+		(flags): Effect.Effect<void, Error> =>
+			Effect.gen(function* () {
+				const cache = yield* acquireTenantDbCache();
+				const wsid = yield* Effect.fromResult(resolveWsid(flags.wsid));
 
-			const rootDir = yield* Effect.fromResult(tryOrOperationError(() => resolve(flags.root ?? process.cwd())));
-			const positional = flags.statement.join(" ").trim();
-			const path = statementPath(flags.file, rootDir);
-			const statement = path === null
-				? positional
-				: yield* tryPromiseOrOperationError(() => readFile(path, "utf8"));
-			if (statement.trim() === "") {
-				const help = yield* renderHelp(queryCommand());
-				return yield* Effect.fail(new Error(`No statement given.\n\n${help}`));
-			}
+				const rootDir = yield* Effect.fromResult(
+					tryOrOperationError(() => resolve(flags.root ?? process.cwd())),
+				);
+				const positional = flags.statement.join(" ").trim();
+				const path = statementPath(flags.file, rootDir);
+				const statement =
+					path === null ? positional : yield* tryPromiseOrOperationError(() => readFile(path, "utf8"));
+				if (statement.trim() === "") {
+					const help = yield* renderHelp(queryCommand());
+					return yield* Effect.fail(new Error(`No statement given.\n\n${help}`));
+				}
 
-			const { handles } = yield* openWorkspace(wsid, { rootDir }, { cache });
-			// Keep the complete result: this command does not know whether it was
-			// handed a SELECT, and an UPDATE with no RETURNING has no rows to show
-			// however many it changed. `formatResult` reports the driver's command tag
-			// for that case rather than the `(0 rows)` that would be a lie.
-			const result = yield* handles.raw.result(statement);
-			yield* Effect.fromResult(tryOrOperationError(() => console.log(formatResult(result, flags.format))));
-			return;
-		}).pipe(Effect.scoped)).pipe(
-			Command.withDescription("Run one SQL statement against a workspace and print the result."),
-		);
+				const { handles } = yield* openWorkspace(wsid, { rootDir }, { cache });
+				// Keep the complete result: this command does not know whether it was
+				// handed a SELECT, and an UPDATE with no RETURNING has no rows to show
+				// however many it changed. `formatResult` reports the driver's command tag
+				// for that case rather than the `(0 rows)` that would be a lie.
+				const result = yield* handles.raw.result(statement);
+				yield* Effect.fromResult(tryOrOperationError(() => console.log(formatResult(result, flags.format))));
+				return;
+			}).pipe(Effect.scoped),
+	).pipe(Command.withDescription("Run one SQL statement against a workspace and print the result."));
 }
 
 /**

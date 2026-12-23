@@ -132,7 +132,7 @@ export const ASIN_PATTERN = /^(B0[A-Z0-9]{8}|\d{9}[\dX])$/;
 export const ONTOLOGY_APPLIES_TO = ["CATEGORY", "VARIANT", "BOTH"] as const;
 
 /** One of {@link ONTOLOGY_APPLIES_TO}. */
-export type OntologyAppliesTo = typeof ONTOLOGY_APPLIES_TO[number];
+export type OntologyAppliesTo = (typeof ONTOLOGY_APPLIES_TO)[number];
 
 /**
  * A row of `brand_config_ontology_metadata`: one declared ontology property.
@@ -188,7 +188,7 @@ export interface AmazonFamilySeed {
 export const ATTRIBUTE_SCOPES = ["SKU", "ASIN", "FAMILY", "STORE", "COUNTRY"] as const;
 
 /** One of {@link ATTRIBUTE_SCOPES}. */
-export type AttributeScope = typeof ATTRIBUTE_SCOPES[number];
+export type AttributeScope = (typeof ATTRIBUTE_SCOPES)[number];
 
 /** The scopes whose `scopeId` names a thing. The other two carry `""`. */
 const SCOPES_WITH_ID: readonly AttributeScope[] = ["SKU", "ASIN", "FAMILY"];
@@ -452,12 +452,7 @@ function optionalString(
  * silent normalisation would hide a seed that means one thing and says another;
  * a refusal names the value and the fix is one keystroke.
  */
-function upperCaseField(
-	row: Record<string, unknown>,
-	key: string,
-	path: string,
-	problems: string[],
-): string {
+function upperCaseField(row: Record<string, unknown>, key: string, path: string, problems: string[]): string {
 	const value = requiredString(row, key, path, problems);
 	if (value !== "" && value !== value.toUpperCase()) {
 		problems.push(`${path}.${key}: expected upper case, got ${JSON.stringify(value)}`);
@@ -553,7 +548,7 @@ function reportDuplicates(key: string, values: readonly string[], problems: stri
 export function parseCatalog(value: unknown, options: ParseCatalogOptions = {}): Result.Result<Catalog, Error> {
 	return Result.flatMap(
 		tryOrOperationError(() => parseCatalogSub(value, options)),
-		(result) => result instanceof SeedValidationError ? Result.fail(result) : Result.succeed(result),
+		(result) => (result instanceof SeedValidationError ? Result.fail(result) : Result.succeed(result)),
 	);
 }
 
@@ -586,9 +581,9 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 			const match = ONTOLOGY_APPLIES_TO.find((allowed: OntologyAppliesTo): boolean => allowed === rawAppliesTo);
 			if (match === undefined) {
 				problems.push(
-					`${path}.appliesTo: expected one of ${ONTOLOGY_APPLIES_TO.join(", ")}, got ${
-						JSON.stringify(rawAppliesTo)
-					}`,
+					`${path}.appliesTo: expected one of ${ONTOLOGY_APPLIES_TO.join(", ")}, got ${JSON.stringify(
+						rawAppliesTo,
+					)}`,
 				);
 			} else {
 				appliesTo = match;
@@ -599,9 +594,10 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 			property,
 			valueType: requiredString(row, "valueType", path, problems),
 			appliesTo,
-			valuesAllowed: rawValuesAllowed === undefined || rawValuesAllowed === null
-				? rawValuesAllowed
-				: toJson(rawValuesAllowed, `${path}.valuesAllowed`, problems),
+			valuesAllowed:
+				rawValuesAllowed === undefined || rawValuesAllowed === null
+					? rawValuesAllowed
+					: toJson(rawValuesAllowed, `${path}.valuesAllowed`, problems),
 			description: optionalString(row, "description", path, problems),
 		});
 	}
@@ -647,7 +643,11 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 			dataResolved: nullableObjectField(row, "dataResolved", path, problems) ?? null,
 		});
 	}
-	reportDuplicates("variants", variants.map((row: OntologyVariantSeed): string => row.msku), problems);
+	reportDuplicates(
+		"variants",
+		variants.map((row: OntologyVariantSeed): string => row.msku),
+		problems,
+	);
 	const knownVariants = new Set(variants.map((row: OntologyVariantSeed): string => row.msku));
 
 	const families: AmazonFamilySeed[] = [];
@@ -673,7 +673,11 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 			description: optionalString(row, "description", path, problems),
 		});
 	}
-	reportDuplicates("families", families.map((row: AmazonFamilySeed): string => row.family), problems);
+	reportDuplicates(
+		"families",
+		families.map((row: AmazonFamilySeed): string => row.family),
+		problems,
+	);
 	const knownFamilies = new Set(families.map((row: AmazonFamilySeed): string => row.family));
 
 	const asins: AmazonAsinSeed[] = [];
@@ -729,7 +733,11 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 			discontinuedAt,
 		});
 	}
-	reportDuplicates("asins", asins.map((row: AmazonAsinSeed): string => row.asin), problems);
+	reportDuplicates(
+		"asins",
+		asins.map((row: AmazonAsinSeed): string => row.asin),
+		problems,
+	);
 
 	const attributes: AmazonAttributeSeed[] = [];
 	for (const [index, row] of rowsOf(value, "attributes", problems).entries()) {
@@ -737,9 +745,7 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 		// `null` when the value is not one of the five; the scopeId rules below
 		// depend on knowing which scope this is, so they are skipped rather than
 		// run against a substituted one and reported as a second problem.
-		const declaredScope = enumField(row, "scope", ATTRIBUTE_SCOPES, path, problems) as
-			| AttributeScope
-			| null;
+		const declaredScope = enumField(row, "scope", ATTRIBUTE_SCOPES, path, problems) as AttributeScope | null;
 		const scope: AttributeScope = declaredScope ?? "COUNTRY";
 		// `merchantId` and `scopeId` are primary-key columns and NOT NULL, so the
 		// absent case is the empty string rather than null — "" is a real value
@@ -761,9 +767,7 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 		}
 		const country = upperCaseField(row, "country", path, problems);
 		if (country !== "" && !/^[A-Z]{2}$/.test(country)) {
-			problems.push(
-				`${path}.country: expected a two-letter marketplace code, got ${JSON.stringify(country)}`,
-			);
+			problems.push(`${path}.country: expected a two-letter marketplace code, got ${JSON.stringify(country)}`);
 		}
 		const attribute = upperCaseField(row, "attribute", path, problems);
 		const dateFirst = requiredString(row, "dateFirst", path, problems);
@@ -815,14 +819,7 @@ function parseCatalogSub(value: unknown, options: ParseCatalogOptions = {}): Cat
 	reportDuplicates(
 		"attributes",
 		attributes.map((row: AmazonAttributeSeed): string =>
-			makeCompositeKey(
-				row.merchantId,
-				row.scope,
-				row.scopeId,
-				row.country,
-				row.attribute,
-				row.dateFirst,
-			)
+			makeCompositeKey(row.merchantId, row.scope, row.scopeId, row.country, row.attribute, row.dateFirst),
 		),
 		problems,
 	);
@@ -903,216 +900,281 @@ export function seedCatalog(write: TenantDb["write"], seed: Catalog): Effect.Eff
 	return Effect.uninterruptibleMask((restore) =>
 		Effect.gen(function* () {
 			const now = DateTime.formatIso(yield* DateTime.now);
-			const categoryData = yield* Effect.fromResult(tryOrOperationError(() =>
-				new Map<string, Readonly<Record<string, Json>>>(
-					seed.categories.map((row: OntologyCategorySeed): [string, Readonly<Record<string, Json>>] => [
-						row.category,
-						resolveCategoryData(row),
-					]),
-				)
-			));
+			const categoryData = yield* Effect.fromResult(
+				tryOrOperationError(
+					() =>
+						new Map<string, Readonly<Record<string, Json>>>(
+							seed.categories.map(
+								(row: OntologyCategorySeed): [string, Readonly<Record<string, Json>>] => [
+									row.category,
+									resolveCategoryData(row),
+								],
+							),
+						),
+				),
+			);
 
 			// Controlled transactions let interruption wait for the active statement,
 			// then finish rollback before the caller starts closing the pool.
-			const trx = yield* tryPromiseOrOperationError(() =>
-				write.startTransaction().execute()
+			const trx = yield* tryPromiseOrOperationError(() => write.startTransaction().execute());
+			const result = yield* Effect.exit(
+				restore(
+					Effect.gen(function* () {
+						// Every table below is written one insert per set of stated optional
+						// columns, so `DO UPDATE SET` touches only what each row states. Kysely
+						// leaves an `undefined` value out of both the column list (the column's
+						// default applies on insert) and the `SET` list.
+						for (const { states, rows } of groupByStatedColumns(seed.properties, PROPERTY_OPTIONAL)) {
+							yield* Effect.uninterruptible(
+								tryPromiseOrOperationError(() =>
+									trx
+										.insertInto("brand_config_ontology_metadata")
+										.values(
+											rows.map((row: OntologyPropertySeed) => ({
+												property: row.property,
+												valueType: row.valueType,
+												appliesTo: row.appliesTo,
+												valuesAllowed: jsonColumn(row.valuesAllowed),
+												description: row.description,
+												updatedAt: now,
+											})),
+										)
+										.onConflict((oc) =>
+											oc.column("property").doUpdateSet((eb) => ({
+												valueType: eb.ref("excluded.valueType"),
+												appliesTo: states.has("appliesTo")
+													? eb.ref("excluded.appliesTo")
+													: undefined,
+												valuesAllowed: states.has("valuesAllowed")
+													? eb.ref("excluded.valuesAllowed")
+													: undefined,
+												description: states.has("description")
+													? eb.ref("excluded.description")
+													: undefined,
+												updatedAt: now,
+											})),
+										)
+										.execute(),
+								),
+							);
+						}
+
+						for (const { states, rows } of groupByStatedColumns(seed.categories, CATEGORY_OPTIONAL)) {
+							yield* Effect.uninterruptible(
+								tryPromiseOrOperationError(() =>
+									trx
+										.insertInto("brand_config_ontology_category")
+										.values(
+											rows.map((row: OntologyCategorySeed) => ({
+												category: row.category,
+												description: row.description,
+												data: jsonParam(row.data),
+												dataResolved: jsonParam(resolveCategoryData(row)),
+												updatedAt: now,
+											})),
+										)
+										.onConflict((oc) =>
+											oc.column("category").doUpdateSet((eb) => ({
+												description: states.has("description")
+													? eb.ref("excluded.description")
+													: undefined,
+												data: eb.ref("excluded.data"),
+												dataResolved: eb.ref("excluded.dataResolved"),
+												updatedAt: now,
+											})),
+										)
+										.execute(),
+								),
+							);
+						}
+
+						// Variants before ASINs: brand_config_amazon_asin.msku references them.
+						if (seed.variants.length > 0) {
+							yield* Effect.uninterruptible(
+								tryPromiseOrOperationError(() =>
+									trx
+										.insertInto("brand_config_ontology_variant")
+										.values(
+											seed.variants.map((row: OntologyVariantSeed) => ({
+												msku: row.msku,
+												category: row.category,
+												data: jsonParam(row.data),
+												dataResolved: jsonParam(
+													resolveVariantData(row, categoryData.get(row.category)),
+												),
+												updatedAt: now,
+											})),
+										)
+										.onConflict((oc) =>
+											oc.column("msku").doUpdateSet((eb) => ({
+												category: eb.ref("excluded.category"),
+												data: eb.ref("excluded.data"),
+												dataResolved: eb.ref("excluded.dataResolved"),
+												updatedAt: now,
+											})),
+										)
+										.execute(),
+								),
+							);
+						}
+
+						for (const { states, rows } of groupByStatedColumns(seed.families, FAMILY_OPTIONAL)) {
+							yield* Effect.uninterruptible(
+								tryPromiseOrOperationError(() =>
+									trx
+										.insertInto("brand_config_amazon_family")
+										.values(
+											rows.map((row: AmazonFamilySeed) => ({
+												family: row.family,
+												category: row.category,
+												msku: row.msku,
+												label: row.label,
+												description: row.description,
+												updatedAt: now,
+											})),
+										)
+										.onConflict((oc) =>
+											oc.column("family").doUpdateSet((eb) => ({
+												category: states.has("category")
+													? eb.ref("excluded.category")
+													: undefined,
+												msku: states.has("msku") ? eb.ref("excluded.msku") : undefined,
+												label: states.has("label") ? eb.ref("excluded.label") : undefined,
+												description: states.has("description")
+													? eb.ref("excluded.description")
+													: undefined,
+												updatedAt: now,
+											})),
+										)
+										.execute(),
+								),
+							);
+						}
+
+						for (const { states, rows } of groupByStatedColumns(seed.asins, ASIN_OPTIONAL)) {
+							yield* Effect.uninterruptible(
+								tryPromiseOrOperationError(() =>
+									trx
+										.insertInto("brand_config_amazon_asin")
+										.values(
+											rows.map((row: AmazonAsinSeed) => ({
+												asin: row.asin,
+												msku: row.msku,
+												family: row.family,
+												locationToFamily: jsonColumn(row.locationToFamily),
+												labelInFamily: row.labelInFamily,
+												countryToLabelInFamily: jsonColumn(row.countryToLabelInFamily),
+												labelStandalone: row.labelStandalone,
+												description: row.description,
+												familyHistorical: row.familyHistorical,
+												discontinuedAt: row.discontinuedAt,
+												updatedAt: now,
+											})),
+										)
+										.onConflict((oc) =>
+											oc.column("asin").doUpdateSet((eb) => ({
+												msku: states.has("msku") ? eb.ref("excluded.msku") : undefined,
+												family: states.has("family") ? eb.ref("excluded.family") : undefined,
+												locationToFamily: states.has("locationToFamily")
+													? eb.ref("excluded.locationToFamily")
+													: undefined,
+												labelInFamily: states.has("labelInFamily")
+													? eb.ref("excluded.labelInFamily")
+													: undefined,
+												countryToLabelInFamily: states.has("countryToLabelInFamily")
+													? eb.ref("excluded.countryToLabelInFamily")
+													: undefined,
+												labelStandalone: states.has("labelStandalone")
+													? eb.ref("excluded.labelStandalone")
+													: undefined,
+												description: states.has("description")
+													? eb.ref("excluded.description")
+													: undefined,
+												familyHistorical: states.has("familyHistorical")
+													? eb.ref("excluded.familyHistorical")
+													: undefined,
+												discontinuedAt: states.has("discontinuedAt")
+													? eb.ref("excluded.discontinuedAt")
+													: undefined,
+												updatedAt: now,
+											})),
+										)
+										.execute(),
+								),
+							);
+						}
+
+						for (const { states, rows } of groupByStatedColumns(seed.attributes, ATTRIBUTE_OPTIONAL)) {
+							yield* Effect.uninterruptible(
+								tryPromiseOrOperationError(() =>
+									trx
+										.insertInto("brand_config_amazon_attributes")
+										.values(
+											rows.map((row: AmazonAttributeSeed) => ({
+												merchantId: row.merchantId,
+												scope: row.scope,
+												scopeId: row.scopeId,
+												country: row.country,
+												attribute: row.attribute,
+												dateFirst: row.dateFirst,
+												dateLast: row.dateLast,
+												value: row.value,
+												currency: row.currency,
+												source: row.source,
+												confidence: row.confidence,
+												notes: row.notes,
+												updatedAt: now,
+											})),
+										)
+										// All six primary-key columns, and every one of them matters: the
+										// same attribute for the same scope over a DIFFERENT interval is a
+										// different row, so `dateFirst` being part of the key is what lets a
+										// price history accumulate instead of overwriting itself.
+										.onConflict((oc) =>
+											oc
+												.columns([
+													"merchantId",
+													"scope",
+													"scopeId",
+													"country",
+													"attribute",
+													"dateFirst",
+												])
+												.doUpdateSet((eb) => ({
+													dateLast: states.has("dateLast")
+														? eb.ref("excluded.dateLast")
+														: undefined,
+													value: eb.ref("excluded.value"),
+													currency: states.has("currency")
+														? eb.ref("excluded.currency")
+														: undefined,
+													source: eb.ref("excluded.source"),
+													confidence: eb.ref("excluded.confidence"),
+													notes: states.has("notes") ? eb.ref("excluded.notes") : undefined,
+													updatedAt: now,
+												})),
+										)
+										.execute(),
+								),
+							);
+						}
+
+						return {
+							properties: seed.properties.length,
+							categories: seed.categories.length,
+							variants: seed.variants.length,
+							families: seed.families.length,
+							asins: seed.asins.length,
+							attributes: seed.attributes.length,
+						};
+					}),
+				),
 			);
-			const result = yield* Effect.exit(restore(Effect.gen(function* () {
-				// Every table below is written one insert per set of stated optional
-				// columns, so `DO UPDATE SET` touches only what each row states. Kysely
-				// leaves an `undefined` value out of both the column list (the column's
-				// default applies on insert) and the `SET` list.
-				for (const { states, rows } of groupByStatedColumns(seed.properties, PROPERTY_OPTIONAL)) {
-					yield* Effect.uninterruptible(tryPromiseOrOperationError(() =>
-						trx.insertInto("brand_config_ontology_metadata")
-							.values(rows.map((row: OntologyPropertySeed) => ({
-								property: row.property,
-								valueType: row.valueType,
-								appliesTo: row.appliesTo,
-								valuesAllowed: jsonColumn(row.valuesAllowed),
-								description: row.description,
-								updatedAt: now,
-							})))
-							.onConflict((oc) =>
-								oc.column("property").doUpdateSet((eb) => ({
-									valueType: eb.ref("excluded.valueType"),
-									appliesTo: states.has("appliesTo") ? eb.ref("excluded.appliesTo") : undefined,
-									valuesAllowed: states.has("valuesAllowed")
-										? eb.ref("excluded.valuesAllowed")
-										: undefined,
-									description: states.has("description") ? eb.ref("excluded.description") : undefined,
-									updatedAt: now,
-								}))
-							)
-							.execute()
-					));
-				}
-
-				for (const { states, rows } of groupByStatedColumns(seed.categories, CATEGORY_OPTIONAL)) {
-					yield* Effect.uninterruptible(tryPromiseOrOperationError(() =>
-						trx.insertInto("brand_config_ontology_category")
-							.values(rows.map((row: OntologyCategorySeed) => ({
-								category: row.category,
-								description: row.description,
-								data: jsonParam(row.data),
-								dataResolved: jsonParam(resolveCategoryData(row)),
-								updatedAt: now,
-							})))
-							.onConflict((oc) =>
-								oc.column("category").doUpdateSet((eb) => ({
-									description: states.has("description") ? eb.ref("excluded.description") : undefined,
-									data: eb.ref("excluded.data"),
-									dataResolved: eb.ref("excluded.dataResolved"),
-									updatedAt: now,
-								}))
-							)
-							.execute()
-					));
-				}
-
-				// Variants before ASINs: brand_config_amazon_asin.msku references them.
-				if (seed.variants.length > 0) {
-					yield* Effect.uninterruptible(tryPromiseOrOperationError(() =>
-						trx.insertInto("brand_config_ontology_variant")
-							.values(seed.variants.map((row: OntologyVariantSeed) => ({
-								msku: row.msku,
-								category: row.category,
-								data: jsonParam(row.data),
-								dataResolved: jsonParam(resolveVariantData(row, categoryData.get(row.category))),
-								updatedAt: now,
-							})))
-							.onConflict((oc) =>
-								oc.column("msku").doUpdateSet((eb) => ({
-									category: eb.ref("excluded.category"),
-									data: eb.ref("excluded.data"),
-									dataResolved: eb.ref("excluded.dataResolved"),
-									updatedAt: now,
-								}))
-							)
-							.execute()
-					));
-				}
-
-				for (const { states, rows } of groupByStatedColumns(seed.families, FAMILY_OPTIONAL)) {
-					yield* Effect.uninterruptible(tryPromiseOrOperationError(() =>
-						trx.insertInto("brand_config_amazon_family")
-							.values(rows.map((row: AmazonFamilySeed) => ({
-								family: row.family,
-								category: row.category,
-								msku: row.msku,
-								label: row.label,
-								description: row.description,
-								updatedAt: now,
-							})))
-							.onConflict((oc) =>
-								oc.column("family").doUpdateSet((eb) => ({
-									category: states.has("category") ? eb.ref("excluded.category") : undefined,
-									msku: states.has("msku") ? eb.ref("excluded.msku") : undefined,
-									label: states.has("label") ? eb.ref("excluded.label") : undefined,
-									description: states.has("description") ? eb.ref("excluded.description") : undefined,
-									updatedAt: now,
-								}))
-							)
-							.execute()
-					));
-				}
-
-				for (const { states, rows } of groupByStatedColumns(seed.asins, ASIN_OPTIONAL)) {
-					yield* Effect.uninterruptible(tryPromiseOrOperationError(() =>
-						trx.insertInto("brand_config_amazon_asin")
-							.values(rows.map((row: AmazonAsinSeed) => ({
-								asin: row.asin,
-								msku: row.msku,
-								family: row.family,
-								locationToFamily: jsonColumn(row.locationToFamily),
-								labelInFamily: row.labelInFamily,
-								countryToLabelInFamily: jsonColumn(row.countryToLabelInFamily),
-								labelStandalone: row.labelStandalone,
-								description: row.description,
-								familyHistorical: row.familyHistorical,
-								discontinuedAt: row.discontinuedAt,
-								updatedAt: now,
-							})))
-							.onConflict((oc) =>
-								oc.column("asin").doUpdateSet((eb) => ({
-									msku: states.has("msku") ? eb.ref("excluded.msku") : undefined,
-									family: states.has("family") ? eb.ref("excluded.family") : undefined,
-									locationToFamily: states.has("locationToFamily")
-										? eb.ref("excluded.locationToFamily")
-										: undefined,
-									labelInFamily: states.has("labelInFamily")
-										? eb.ref("excluded.labelInFamily")
-										: undefined,
-									countryToLabelInFamily: states.has("countryToLabelInFamily")
-										? eb.ref("excluded.countryToLabelInFamily")
-										: undefined,
-									labelStandalone: states.has("labelStandalone")
-										? eb.ref("excluded.labelStandalone")
-										: undefined,
-									description: states.has("description") ? eb.ref("excluded.description") : undefined,
-									familyHistorical: states.has("familyHistorical")
-										? eb.ref("excluded.familyHistorical")
-										: undefined,
-									discontinuedAt: states.has("discontinuedAt")
-										? eb.ref("excluded.discontinuedAt")
-										: undefined,
-									updatedAt: now,
-								}))
-							)
-							.execute()
-					));
-				}
-
-				for (const { states, rows } of groupByStatedColumns(seed.attributes, ATTRIBUTE_OPTIONAL)) {
-					yield* Effect.uninterruptible(tryPromiseOrOperationError(() =>
-						trx.insertInto("brand_config_amazon_attributes")
-							.values(rows.map((row: AmazonAttributeSeed) => ({
-								merchantId: row.merchantId,
-								scope: row.scope,
-								scopeId: row.scopeId,
-								country: row.country,
-								attribute: row.attribute,
-								dateFirst: row.dateFirst,
-								dateLast: row.dateLast,
-								value: row.value,
-								currency: row.currency,
-								source: row.source,
-								confidence: row.confidence,
-								notes: row.notes,
-								updatedAt: now,
-							})))
-							// All six primary-key columns, and every one of them matters: the
-							// same attribute for the same scope over a DIFFERENT interval is a
-							// different row, so `dateFirst` being part of the key is what lets a
-							// price history accumulate instead of overwriting itself.
-							.onConflict((oc) =>
-								oc.columns(["merchantId", "scope", "scopeId", "country", "attribute", "dateFirst"])
-									.doUpdateSet((eb) => ({
-										dateLast: states.has("dateLast") ? eb.ref("excluded.dateLast") : undefined,
-										value: eb.ref("excluded.value"),
-										currency: states.has("currency") ? eb.ref("excluded.currency") : undefined,
-										source: eb.ref("excluded.source"),
-										confidence: eb.ref("excluded.confidence"),
-										notes: states.has("notes") ? eb.ref("excluded.notes") : undefined,
-										updatedAt: now,
-									}))
-							)
-							.execute()
-					));
-				}
-
-				return {
-					properties: seed.properties.length,
-					categories: seed.categories.length,
-					variants: seed.variants.length,
-					families: seed.families.length,
-					asins: seed.asins.length,
-					attributes: seed.attributes.length,
-				};
-			})));
-			const finished = yield* Effect.exit(tryPromiseOrOperationError(() =>
-				Exit.isSuccess(result) ? trx.commit().execute() : trx.rollback().execute()
-			));
+			const finished = yield* Effect.exit(
+				tryPromiseOrOperationError(() =>
+					Exit.isSuccess(result) ? trx.commit().execute() : trx.rollback().execute(),
+				),
+			);
 
 			if (Exit.isFailure(result)) {
 				return yield* Effect.failCause(
@@ -1121,9 +1183,7 @@ export function seedCatalog(write: TenantDb["write"], seed: Catalog): Effect.Eff
 			}
 			if (Exit.isFailure(finished)) {
 				if (!trx.isCommitted && !trx.isRolledBack) {
-					const rollback = yield* Effect.exit(tryPromiseOrOperationError(() =>
-						trx.rollback().execute()
-					));
+					const rollback = yield* Effect.exit(tryPromiseOrOperationError(() => trx.rollback().execute()));
 					if (Exit.isFailure(rollback)) {
 						return yield* Effect.failCause(combineCauses(finished.cause, rollback.cause));
 					}
@@ -1131,7 +1191,7 @@ export function seedCatalog(write: TenantDb["write"], seed: Catalog): Effect.Eff
 				return yield* Effect.failCause(finished.cause);
 			}
 			return result.value;
-		})
+		}),
 	);
 }
 

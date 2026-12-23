@@ -39,18 +39,15 @@ your checkout):
 	"imports": {
 		"effect": "npm:effect@<version>",
 		// Needed by everything in this package.
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.31",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.32",
 	},
 }
 ```
 
 Effect is a public dependency, on Effect 4. Use the same Effect version as the consuming application; an
 application still on Effect 3 cannot import this package.
-The `@databrill/core-pg-kysely` floor above is set by release policy, not by compatibility:
-`deno task prerelease` proposes the newer of the latest published version and the monorepo version, in both
-of this README's examples and in the mirror configuration, and `deno task release` requires that exact
-version to be published on JSR before syncing. Earlier releases are not supported, whether or not they work.
-Inside the monorepo the same import resolves to local pg source.
+The `@databrill/core-pg-kysely` floor above is the newest release of that package at the time this one was
+released, not the oldest that is compatible. Earlier releases are not supported, whether or not they work.
 
 This package uses one Postgres driver. `@databrill/core-pg-kysely`
 opens the pool, and `src/lib/rawSql.ts` runs the statements the typed surface cannot express on that same pool,
@@ -64,7 +61,7 @@ through `$1` placeholders. You do not need `postgres`, `pg`, or a driver of your
 
 ## Bun and Node consumers
 
-The package is developed under Deno and runs under Deno, Node and Bun: `src/` uses `node:` builtins and
+The package is developed under Bun and runs under Deno, Node and Bun: `src/` uses `node:` builtins and
 `process`, never the `Deno` namespace, and a test enforces that. Bun and Node read no import map; they resolve
 each bare specifier from the `node_modules` above the importing file, which is your repo's. So your
 `package.json` carries the packages instead, and the ones the commands use as well, because a command run by path
@@ -75,7 +72,7 @@ under Bun or Node does not see this package's `deno.json`. `<version>` is the ve
 {
 	"dependencies": {
 		"effect": "<version>",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.31",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.32",
 		// Only to run the commands, or to import a file under src/cli/.
 		"@effect/platform-node": "<version>",
 	},
