@@ -145,11 +145,9 @@ function seedCatalogCommand() {
 						new Error(`${path} is not valid JSON: ${operationError(cause).message}`, { cause }),
 				});
 				const seed = yield* Effect.fromResult(parseCatalog(raw, { source: path }));
+				yield* Effect.fromResult(assertSeedWsid(seed.wsid, wsid, path));
 
 				if (flags.check || flags.dryRun) {
-					// Resolved even in --check, because "which workspace would this have
-					// written?" is half of what a reader wants confirmed before a real run.
-					yield* Effect.fromResult(assertSeedWsid(seed.wsid, wsid, path));
 					yield* Effect.fromResult(
 						tryOrOperationError(() =>
 							console.log(
@@ -163,7 +161,6 @@ function seedCatalogCommand() {
 					return;
 				}
 
-				yield* Effect.fromResult(assertSeedWsid(seed.wsid, wsid, path));
 				const { schema, handles } = yield* openWorkspace(wsid, { rootDir }, { cache });
 				const written = yield* seedCatalog(handles.write, seed);
 				yield* Effect.fromResult(

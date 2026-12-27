@@ -22,46 +22,28 @@
  */
 
 import { Argument, CliError, Command, Flag } from "effect/cli";
-import { Effect, Exit, Option, Result } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { readFile } from "node:fs/promises";
 import { isAbsolute, resolve } from "node:path";
 import process from "node:process";
 import { acquireTenantDbCache } from "../lib/acquireTenantDbCache.ts";
 import { failureOf, formatCause, runEffectPromiseExit } from "../lib/effectCompat.ts";
 import { tryOrOperationError, tryPromiseOrOperationError } from "../lib/effects.ts";
-import { formatResult, QUERY_FORMATS, type QueryFormat } from "../lib/query.ts";
+import { formatResult, QUERY_FORMATS } from "../lib/query.ts";
 import { renderHelp, runCommand } from "./runCommand.ts";
 import { openWorkspace, resolveWsid } from "./workspaceTarget.ts";
 
 /**
  * The file `--file` names, resolved against `--root`, or `null` when the
- * statement is coming from the positional argument instead.
- *
- * Exported for `tests/unit/cli.test.ts`: a relative `--file` resolving against
- * `--root` rather than against this file's own location is the same property
- * `--brand` has in `./seedCatalog.ts`, and it is the one a submodule breaks.
+ * statement is coming from the positional argument instead. A relative `--file`
+ * resolves against `--root` and not against this file's own location, as
+ * `--brand` does in `./seedCatalog.ts`.
  */
-export function statementPath(file: string | undefined, rootDir: string): string | null {
+function statementPath(file: string | undefined, rootDir: string): string | null {
 	if (file === undefined || file === "") {
 		return null;
 	}
 	return isAbsolute(file) ? file : resolve(rootDir, file);
-}
-
-/** The format named by `--format`, or the default; an invalid value is a failed Result. */
-export function readFormat(value: string | undefined): Result.Result<QueryFormat, Error> {
-	return Result.gen(function* () {
-		if (value === undefined || value === "") {
-			return "table";
-		}
-		const match = QUERY_FORMATS.find((format: QueryFormat): boolean => format === value);
-		if (match === undefined) {
-			return yield* Result.fail(
-				new Error(`Unknown --format ${JSON.stringify(value)}: expected ${QUERY_FORMATS.join(" or ")}.`),
-			);
-		}
-		return match;
-	});
 }
 
 function queryCommand() {
@@ -121,9 +103,9 @@ function queryCommand() {
 /**
  * The command, as a function: parse `args`, do the work, return an exit code.
  *
- * Exported so `tests/unit/cli.test.ts` can run it in process. `--help`, an
- * empty statement and an unknown `--format` all succeed or fail before a
- * connection is opened, so those cases need no database.
+ * Exported so `tests/unit/cli.test.ts` can run it in process. A missing
+ * `--wsid` and an empty statement fail before a connection is opened, so those
+ * cases need no database.
  */
 export function main(args: readonly string[]): Effect.Effect<number, Error | CliError.CliError> {
 	return runCommand(queryCommand(), args);
