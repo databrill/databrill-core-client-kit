@@ -39,7 +39,7 @@ your checkout):
 	"imports": {
 		"effect": "npm:effect@<version>",
 		// Needed by everything in this package.
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.34",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.35",
 	},
 }
 ```
@@ -72,7 +72,7 @@ under Bun or Node does not see this package's `deno.json`. `<version>` is the ve
 {
 	"dependencies": {
 		"effect": "<version>",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.34",
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.35",
 		// Only to run the commands, or to import a file under src/cli/.
 		"@effect/platform-node": "<version>",
 	},
@@ -80,7 +80,7 @@ under Bun or Node does not see this package's `deno.json`. `<version>` is the ve
 ```
 
 `@databrill/core-pg-kysely` comes from JSR's npm registry, so add `@jsr:registry=https://npm.jsr.io` to your
-`.npmrc`. It depends on `kysely` (`^0.29.9`) and `pg` (`^8.23.1`) itself, so neither needs a line of its own;
+`.npmrc`. It depends on `kysely` 0.29 and `pg` 8 itself, so neither needs a line of its own;
 list them only if your own code imports them. Keep one copy of `effect`: a version your package manager can
 share with the caret range `@databrill/core-pg-kysely` declares for it. Each `@effect/platform-node` release
 declares an `effect` peer whose caret range starts at its own version, so a newer `@effect/platform-node` beside

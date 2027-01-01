@@ -8,6 +8,6 @@
 		"effect": "npm:effect@4.1.7",
 		"@effect/platform-node": "npm:@effect/platform-node@4.1.7",
 		"@effect/platform-node-shared": "npm:@effect/platform-node-shared@4.1.7",
-		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.34"
+		"@databrill/core-pg-kysely": "npm:@jsr/databrill__core-pg-kysely@^0.1.35"
 	}
 }
